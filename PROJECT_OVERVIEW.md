@@ -188,7 +188,7 @@ C:\Project\Rover\Rover\
 - **LiDAR**: RPLidar (정확한 모델 미확인, A1 또는 A2로 보임)
 - **카메라**: Intel RealSense (D435i 또는 D455로 보임, IMU 내장)
   - VIO(Visual-Inertial Odometry) 가능
-  - 내장 IMU는 보드 IMU와 별개로 사용 (VIO 전용)
+  - 내장 IMU는 현재 EKF 의 메인 자이로 소스 (§5.4)
 
 ### 3.6 배터리
 - 48V 12셀 → 외부 DC-DC로 12V 강하 후 ALOPS 보드 입력
@@ -338,9 +338,11 @@ F405가 직접 ROS2 노드로 동작 → Jetson 측 변환 노드(rover_bridge) 
 ### 5.4 IMU 전략 — 3개 IMU의 역할 분담
 | IMU | 용도 | 비고 |
 |---|---|---|
-| ICM-20948 (보드) | **메인** — wheel odom과 EKF 융합 | 모터 제어와 동기, 시간 동기화 최적 |
-| RM3100 (보드) | 보조 컴퍼스 | ICM-20948 자기계 노이즈 보완 |
-| RealSense 내장 | VIO 전용 | librealsense + VIO 알고리즘 내부 |
+| RealSense D455f 내장 | **메인** — wheel odom과 EKF 융합(자이로 소스), 200 Hz | Jetson USB 경로라 펌웨어를 거치지 않음 → 바이어스 · covariance 는 Jetson `sensor_conditioner` 가 처리 |
+| ICM-20948 (보드) | 현재 미사용 | micro-ROS 링크(460 800 bps)를 휠 오도메트리와 나눠 써야 해 발행 50 Hz 로 제한 |
+| RM3100 (보드) | 현재 미사용 | — |
+
+선택 이유: 출력 속도(카메라 IMU 200 Hz, 다운샘플 안 함) · micro-ROS 대역 절약(보드 IMU 를 빼면 링크를 휠 오도메트리 · 상태에 씀). 근거 · 이력은 §7.3.
 
 별도 USB IMU는 현재 단계에서 불필요.
 
@@ -389,9 +391,11 @@ F405 채택으로 통신 방식을 **micro-ROS**로 결정. F405가 직접 ROS2 
 - micro-ROS 채택: F405가 직접 ROS2 노드, 변환 노드 불필요, 양산 아키텍처와 일치
 - 트레이드오프: 대역폭 비용 증가 (§6.3) — 921600 bps + 보수적 발행률로 대응
 
-### 7.3 왜 보드 IMU를 메인으로 쓰는가?
-- USB IMU는 Linux USB 스택 지터(1~10ms)로 타임 동기 부정확
-- 보드 IMU는 엔코더와 같은 MCU에서 동기 샘플링 → EKF 성능 최적
+### 7.3 왜 카메라 IMU를 메인으로 쓰는가?
+- 출력 속도: 카메라 IMU 200 Hz 를 그대로 EKF 에 넣음. 보드 IMU 는 micro-ROS 대역 때문에 50 Hz
+- 대역: 보드 IMU 를 빼면 micro-ROS 링크를 휠 오도메트리 · 상태 발행에 씀
+- 대가: USB 경로라 Linux USB 스택 지터(1~10 ms)가 있고, 엔코더와 같은 MCU 동기 샘플링 이점은 잃음 — 보드 IMU 복귀를 검토할 때의 기준
+- 이력: 초기 계획은 보드 ICM-20948 메인(위 동기 샘플링 이점). 2026-08-27 카메라 IMU 로 변경 — 경위 [`Docs/issues/gyro-source-d455f.md`](./Docs/issues/gyro-source-d455f.md)
 
 ### 7.4 양산 이식 시 ROS2 코드 변경?
 - 거의 없음. 토픽 이름·메시지 타입 유지가 핵심 설계 가치
