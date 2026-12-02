@@ -78,6 +78,7 @@ odom->base: [5.725, 0.618]       ← EKF 가 5.7m 를 만들어냄
 SLAM 점프가 아니라 **EKF 오도메트리 발산**이었다. `/wheel_odom` 이 죽어 EKF 가 속도 관측을 잃고
 카메라 IMU 가속도만 적분한 결과다. 플래너는 그 엉터리 위치에서 `GridBased: failed to create plan` 을
 반복하고 `Goal failed` 로 끝났다.
+→ '카메라 IMU 가속도만 적분' 은 [2026-12-02 §2](../2026-12-02/SUMMARY.md) 에서 정정(그날 `ekf.yaml` 은 가속도를 넣지 않음 — 발산 기전 미확인).
 
 ## 4. 기각한 가설 4건
 
@@ -175,7 +176,7 @@ USB FS 32B 엔드포인트 상한 (~38 kB/s)
   → 보드 발행 수요 최대 60.5 kB/s 로 초과
   → 가장 큰 메시지 /wheel_odom 이 수십 초 단위로 소실
   → sensor_conditioner 의 /wheel_odom/conditioned 중단
-  → EKF 가 유일한 속도 관측을 잃고 카메라 IMU 가속도만 적분
+  → EKF 가 유일한 속도 관측을 잃고 카메라 IMU 가속도만 적분   ← 2026-12-02 §2 에서 정정(가속도 미융합, 기전 미확인)
   → 위치 8.5 m 발산
   → planner 가 유효 경로 생성 실패 → Nav2 ABORTED
 ```
