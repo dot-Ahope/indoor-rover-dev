@@ -11,11 +11,7 @@
 
 https://github.com/user-attachments/assets/29ec188a-ba33-4b50-a9eb-095ec7efdd1b
 
-<p align="center"><sub>위 영상(30 fps, 27 s) — 복귀 길의 낮은 상자(라이다 스캔면 아래): 깊이 카메라로만 잡혀 막힘 판정 → 잠깐 멈춤 → 재계획 → 비켜 감(실제 최소 여유 13.2 cm). 왼쪽 실제 촬영 · 오른쪽 같은 시각 지도(전역 코스트맵 · 라이다 · 깊이 카메라 · 전역 경로), 2 배속(2026-10-26 f2sa3)</sub></p>
-
 https://github.com/user-attachments/assets/fd3d72c6-2380-4086-a091-fdf9cec084d6
-
-<p align="center"><sub>위 영상(30 fps, 39 s) — 좁은 서쪽 길목(치명 칸 사이 0.50 m) 끝 목표까지 들어갔다가 돌아서 나옴. 왼쪽 휴대폰 촬영 · 오른쪽 같은 시각 지도, 3 배속(2026-10-23 f2rp4)</sub></p>
 
 ## 구성
 
