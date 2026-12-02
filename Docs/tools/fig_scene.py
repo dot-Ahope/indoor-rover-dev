@@ -36,7 +36,7 @@ ap.add_argument('--depth', action='store_true')
 ap.add_argument('--still')
 # 12-02 §4: --style clean = README 대문의 '실제 촬영 + 장면' 나란히 영상용(사용자: "옆에 시각화 툴이 일관성이 없고 구리다", "주행은 영상으로 프레임 좀 나오게").
 #   축 · 눈금 · 격자 없음, 지도(map) 고정 북쪽 위, 로버를 부드럽게 따라가는 창. 그리는 것(뜻은 다른 스타일과 같음):
-#   전역 코스트맵(차분한 회색 단계) · 깊이 카메라 장애물(nvblox 슬라이스 중 지금 시야 안, 보라 점) · 라이다(빨간 점) · BT 전역 경로(초록, 바뀐 뒤 3 s 직전 경로 회색 점선) ·
+#   전역 코스트맵(차분한 회색 단계) · 깊이 카메라 장애물(nvblox 슬라이스 중 지금 시야 안, 주황 네모) · 라이다(빨간 점) · BT 전역 경로(진한 파랑, 바뀐 뒤 3 s 직전 경로 같은 색 점선 — 색은 12-02 §6 세 계열) ·
 #   MPPI 고른 궤적(검정) · 지나온 길(하늘) · 차체(채운 파랑 + 앞 표시). 위 글 한 줄(주행 · 시각 · 배속)과 주요 사건 한 줄, 아래 범례 한 줄 · 1 m 눈금자.
 #   --frame · --seen · --depth · --box · --no-mppi 는 무시(clean 은 위 구성 고정). 정사각 --px, mp4 는 --fps 30 권장.
 A = ap.parse_args()
@@ -52,8 +52,10 @@ S = {'d': dict(bg='white', ink='k', plan='tab:green', navfn='tab:green', trail='
                    scan='#d6336c', local='#e8590c', fov='#f59f00', ev='#b3263e'),
      'rviz': dict(bg='#303030', ink='#e8e8e8', plan='#19ff00', navfn='#19ff00', trail='#ffffff', body='#19ff00', cand='#ffd400', opt='#ffffff',
                   scan='#ff2a2a', local='#ffd400', fov='#f59f00', ev='#ffd400'),
-     'clean': dict(bg='#ffffff', ink='#212529', plan='#12b886', navfn='#12b886', trail='#74c0fc', body='#1c7ed6', cand='#adb5bd', opt='#212529',
-                   scan='#f03e3e', local='#7048e8', fov='#fab005', ev='#c92a2a'),
+     # clean 색 = 12-02 §6 세 계열(사용자: "다른 비슷한 대상은 비슷한 계열의 색으로") — 지도 · 차체 회색 / 센서(라이다 · 깊이) 따뜻한 색 / 움직임(경로 · 지나온 길) 파랑.
+     #   같은 계열 안은 밝기 + 모양으로 가름: 라이다 빨강 작은 점 · 깊이 밝은 주황 네모(짙은 빨강 #c92a2a 는 장애물 칸 위에서 대비 약해 첫 비교 뒤 바꿈), 전역 경로 진한 실선 · 직전 경로 같은 색 점선 · 지나온 길 옅은 파랑. 사건 상자는 검정.
+     'clean': dict(bg='#ffffff', ink='#212529', plan='#1864ab', navfn='#1864ab', trail='#74c0fc', body='#1c7ed6', cand='#adb5bd', opt='#212529',
+                   scan='#e03131', local='#fd7e14', fov='#fab005', ev='#212529'),
      'paper': dict(bg='#ffffff', ink='#000000', plan='#009E73', navfn='#009E73', trail='#0072B2', body='#0072B2', cand='#999999', opt='#000000',
                    scan='#D55E00', local='#CC79A7', fov='#E69F00', ev='#000000')}[A.style]
 L.style_d(); CM = L.costmap_cmap(A.style)

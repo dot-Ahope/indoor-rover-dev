@@ -45,7 +45,7 @@ def _layers(ax, D, PL, S, CM, tf, st, k):
             dx, dy = Q[:, 0] - cx, Q[:, 1] - cy; r = np.hypot(dx, dy)
             br = np.abs((np.arctan2(dy, dx) - yaw + math.pi) % (2 * math.pi) - math.pi)
             Q = Q[(br <= L.HFOV) & (r <= 2.0) & (r >= 0.3)]
-            if len(Q): ax.scatter(Q[:, 0], Q[:, 1], s=k['depth'], c=S['local'], alpha=0.85, linewidths=0, zorder=4)
+            if len(Q): ax.scatter(Q[:, 0], Q[:, 1], s=k['depth'], c=S['local'], marker=k.get('dmk', 'o'), alpha=0.85, linewidths=0, zorder=4)
     sc = L.last(D['scan'], tf)
     if sc and tf - sc[0] < 0.5:
         Tl = L.chain(D['static'], sc[1])
@@ -56,7 +56,7 @@ def _layers(ax, D, PL, S, CM, tf, st, k):
         if st['cur'] is not None: st['prev'], st['chg'] = st['cur'], tf
         st['cur'] = p
     if st['prev'] is not None and tf - st['chg'] < 3.0:
-        P = st['prev'][1]; ax.plot(P[:, 0], P[:, 1], color=k['prevc'], lw=k['prev'], ls=(0, (4, 3)), zorder=3)
+        P = st['prev'][1]; ax.plot(P[:, 0], P[:, 1], color=k['prevc'], lw=k['prev'], ls=(0, (4, 3)), alpha=k.get('preva', 1.0), zorder=3)
     if st['cur'] is not None:
         P = st['cur'][1]; ax.plot(P[:, 0], P[:, 1], color=S['plan'], lw=k['plan'], zorder=3, solid_capstyle='round')
     if 'xy' not in st: st['xy'] = np.array([L.xyyaw(_pose(D, t)[1])[:2] for t in st['ts']]).reshape(-1, 2); st['tt'] = np.array(st['ts'])
@@ -98,14 +98,15 @@ def _clean(A, D, EV, PL, S, CM, RUN):
     foot = 0.13                                             # 아래 범례 띠 높이(그림 비율)
     ax = fig.add_axes([0, foot, 1, 1 - foot]); fx = fig.add_axes([0, 0, 1, foot]); fx.axis('off')
     fs = px / 1080 * 1.45                                    # 글자 · 선 배율(README 폭에서 판이 약 450 px 로 줄어 1.45 배 — §4 둘째 렌더)
+    # 범례 순서 = 계열끼리 한 열(ncol=3 은 열 우선): 움직임(파랑) | 센서(따뜻한 색) | 지도(회색) — 12-02 §6
     items = [('line', S['plan'], 'global plan'), ('line', S['trail'], 'path driven'),
-             ('dot', S['scan'], 'lidar'), ('dot', S['local'], 'depth camera'), ('sq', '#343a40', 'obstacle (costmap)')]
+             ('dot', S['scan'], 'lidar'), ('sqs', S['local'], 'depth camera'), ('sq', '#343a40', 'obstacle (costmap)')]
     hs = [Line2D([], [], color=c, lw=2.4 * fs, label=l) if t == 'line' else
-          Line2D([], [], color=c, marker='o' if t == 'dot' else 's', ms=(5 if t == 'dot' else 7) * fs, ls='', label=l) for t, c, l in items]
+          Line2D([], [], color=c, marker='o' if t == 'dot' else 's', ms={'dot': 5, 'sqs': 6, 'sq': 7}[t] * fs, ls='', label=l) for t, c, l in items]
     fx.legend(handles=hs, loc='center', ncol=3, frameon=False, fontsize=11 * fs, handlelength=1.6, columnspacing=1.0, labelcolor='#495057')
     fx.axhline(1.0, color='#e9ecef', lw=1)
     ts, frames = _times(A, D)
-    k = dict(depth=(16 * fs) ** 2 * 0.25, scan=(9 * fs) ** 2 * 0.25, prev=1.8 * fs, prevc='#868e96', plan=3.2 * fs, trail=2.6 * fs,
+    k = dict(depth=(14 * fs) ** 2 * 0.25, dmk='s', scan=(9 * fs) ** 2 * 0.25, prev=2.0 * fs, prevc=S['plan'], preva=0.85, plan=3.2 * fs, trail=2.6 * fs,
              bodyfc='white', bodyec='#343a40', bodylw=2.6 * fs, bodya=1.0, nose='#343a40')   # 12-02 사용자: 흰 사각형 + 장애물과 같은 색 테두리(색 수 줄임)
     st = dict(prev=None, cur=None, chg=-99.0, ts=ts, c=None)
     a = 1 - math.exp(-A.speed / A.fps / 1.2)                 # 창 중심 평활(시정수 1.2 s, 기록 시간 기준)
