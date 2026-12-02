@@ -246,6 +246,12 @@ def costmap_cmap(style='d'):
         return ListedColormap(['#e0e0e0', '#ffffff'] + ['#%02x%02x%02x' % ((int(250 - 80 * i / 97),) * 3) for i in range(98)] + ['#a0a0a0', '#404040'])
     if style == 'light':   # 10-27 §13 fig_rviz_video FIG_STYLE=light · fig_smac_expansion 과 같은 색
         return ListedColormap(np.r_[[[0.98, 0.95, 0.80]], np.linspace([1, 1, 1], [0.78, 0.80, 0.84], 99), [[0.45, 0.47, 0.52]], [[0.08, 0.09, 0.11]]])
+    if style == 'clean':   # 12-02 §4 대문 영상: 미지 투명 · 빈 칸 흰색 · 감쇠는 아주 옅은 청회색 · 내접 #e3e7ec · 치명 #343a40
+        cols = [(1, 1, 1, 0), (1, 1, 1, 1)] + [(1 - 0.08 * i / 97, 1 - 0.065 * i / 97, 1 - 0.05 * i / 97, 1) for i in range(98)]
+        return ListedColormap(cols + [(0.890, 0.906, 0.925, 1), (0.204, 0.227, 0.251, 1)])
+    if style == 'paper':   # 12-02 §5 학술지 톤: 미지 투명 · 빈 칸 흰색 · 감쇠 아주 옅은 회색 · 내접 #e6e6e6 · 치명 #6e6e6e(회색조 — 인쇄 · 색맹 안전)
+        cols = [(1, 1, 1, 0), (1, 1, 1, 1)] + [((1 - 0.06 * i / 97),) * 3 + (1,) for i in range(98)]
+        return ListedColormap(cols + [(0.902, 0.902, 0.902, 1), (0.431, 0.431, 0.431, 1)])
     if style == 'rviz':    # RViz2 'costmap' 색표 손 근사(원본 화면과 대조 안 함, 11-19 §0): 미지 회청 · 빈 칸 투명 · 파랑 → 빨강 · 내접 하늘 · 치명 자홍
         cols = [(0.44, 0.54, 0.53, 0.85), (0, 0, 0, 0)] + [((i - 1) / 97, 0.0, 1 - (i - 1) / 97, 0.18 + 0.27 * (i - 1) / 97) for i in range(1, 99)]
         return ListedColormap(cols + [(0.0, 1.0, 1.0, 0.45), (1.0, 0.0, 1.0, 0.85)])

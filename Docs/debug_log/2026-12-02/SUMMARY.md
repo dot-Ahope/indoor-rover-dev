@@ -53,7 +53,7 @@ $ git show 76c08343:ros2_ws/src/rover_bringup/config/ekf.yaml   (발췌)
 - 한 것: 지금 구성 문서로 다시 씀(§ 번호 1 ~ 13 유지 — CLAUDE.md §10 · 카드들의 §3 · §3.4 · §4 참조가 그대로 맞게). 계획 절 삭제, 값은 `Docs/stack/*.md` · CURRENT_STACK · 카드 · URDF 에서 옮김. 새로 넣은 것: 주요 설계 결정 §7.4 ~ §7.6(nvblox · cuVSLAM · Smac), §8 진행 경과(날짜 · 기록 위치), §10 미해결을 지금 것으로. 옛 판은 git 이력(`4188b088` 까지).
 - 값 출처: 라이다 스캔면 지면高 ≈ 0.211 m = `rover.urdf.xacro` base_z 0.02567 + deck_z 0.159 + lidar_dz 0.026(데크 판 하면 0.185 m 는 같은 파일 9 행 주석). 토픽 주기 = 09-09 `job118_verify.sh` 서술(카드 §2 표). 시뮬레이터는 쓰지 않음(`Docs/debug_log/*/SUMMARY.md` 에 Gazebo 0 건).
 
-### §3.2 README 대문 영상 두 개(옛 10-07 GIF 두 개를 대신함 — 옛 파일은 `Docs/media/` 에 그대로)
+### §3.2 README 대문 영상 두 개(옛 10-07 GIF 두 개를 대신함 — 옛 파일은 `Docs/media/` 에 그대로) → §4 에서 대체(옛 GIF 는 대문에 되돌림, 이 GIF 두 개는 지움)
 | 영상 | 원천 | 내용 확인 |
 |---|---|---|
 | `Docs/media/2026-12-02_box_return.gif`(760 × 274, 5 fps, 27 s, 7.6 MB) | `2026-10-26/videos/f2sa3_real_rviz_box_hd_x2.mp4`(git 제외, 사용자 촬영 + RViz 스타일 합본, 2 배속 — 10-26 §17.1) | 10-26 §15: 복귀 상자 실제 최소 13.2 cm, 막힘 감지 → Wait → 재계획. 5 s 간격 장면 6 장을 눈으로 봄(상자 옆을 틈을 두고 지나감) |
@@ -73,3 +73,29 @@ ffmpeg -i <나란히 영상 116 s> -vf "setpts=PTS/6,fps=5,scale=680:-1:flags=la
 - 문제 표 14 줄: 수치는 각 카드 원문과 대조(28.7 % · 0.06 % · 206 kB · 28 kB · 79 % · 9.5 ~ 27.9 cm · 4.81 → 0.36 m · 1.1 / 2.1 cm · ±2 cm · B0 최소 3.1 → Smac 10.8 cm). 상자 과장 줄은 '원인 판별' 까지만 적음 — 같은 지표의 전후 비교가 없고 `cuvslam-velocity-fusion` 카드는 상자 옆 여유엔 효과 없음으로 적음.
 - 코드 표: 직접 쓴 Nav2 플러그인 4 개 · Jetson 노드 · 펌웨어 App, 외부 코드 패치 3 곳(slam_toolbox 포크 `2026-09-28/jobs/` · nvblox_nav2 `Docs/05_nvblox/` · Smac `Docs/06_planner/smac_fork/`). Smac 패치는 launch · config · prep 에서 쓰는 곳이 없어(grep 0) '지금 구성에서는 쓰지 않음' 으로 표시.
 - 링크 점검: README 43 · PROJECT_OVERVIEW 35 개 전부 있는 파일(작업 트리 기준).
+
+## §4. 대문 영상 다시 — 기존 GIF 유지 · 30 fps 영상 · 장면 그리기 통일(clean) (사용자: "기존 gif는 유지해라. 주행은 영상으로 프레임 좀 나오게 하고 싶었다. 그리고 옆에 시각화 툴이 일관성이 없고 구리다." · "A안 clean" · "로버 사각형을 흰색의 테두리있는 것으로" · "파란색 테두리 말고, obstacle과 같은 색으로 테두리를")
+- 본 것: §3.2 의 두 GIF 는 5 fps · 48 색으로 줄인 판이고, 오른쪽 장면이 서로 다른 도구였다 — 상자 = 10-26 `fig_rviz_video`(어두운 바탕 · 원색 색표), 서쪽 = 11-24 `fig_scene` 스타일 D(축 · 눈금 있는 matplotlib 그래프). README 의 다른 그림(10-07 GIF · 기능별 페이지)도 또 다른 모양.
+- 한 것:
+  - README 대문에 10-07 GIF 두 개를 되돌리고, 그 아래 새 영상 두 개(대표 장면 그림 → 누르면 mp4). §3.2 GIF 두 개는 `git rm`.
+  - `Docs/tools/fig_scene.py --style clean` + 그리기 부분 `Docs/tools/lib_scene_clean.py`(lib_ = import 전용): 축 없는 지도(map) 판 · 로버를 지수 평활(시정수 1.2 s)로 따라가는 창 · 전역 코스트맵 옅은 단계(`lib_rover.costmap_cmap('clean')`) · 깊이 카메라 = nvblox 슬라이스 장애물 칸 중 지금 시야(±43° · 0.3 ~ 2.0 m) 안(보라 점) · 라이다(빨강) · BT 전역 경로(초록, 바뀐 뒤 3 s 직전 경로 점선) · 지나온 길(하늘) · 차체 = 흰 채움 + 장애물과 같은 짙은 회색(#343a40) 테두리 · 앞 삼각(사용자 지정 — '너무 색이 많으면 알록달록', 처음 파랑 테두리에서 바꿈) · 위 글 상자(주행 · 시각 · 배속) · 사건 상자 · 아래 범례 · 1 m 눈금자. MPPI 궤적은 저속이라 차체 밑에 가려 뺌.
+  - 글자 · 선 배율 1.45: README 폭에서 오른쪽 판이 약 450 px 로 줄어, 450 px 로 줄인 장면에서 범례 · 시각 글자가 읽히는 것을 눈으로 확인한 값(첫 판 1.0 은 안 읽힘).
+  - 촬영 쪽: 상자 = `2026-10-26/videos/f2sa3_real_rviz_box_hd_x2.mp4`(git 제외) 왼쪽 1920 × 1080 에서 위 60 px(구운 한글 이름표) 자르고 4:3(1440 × 1080)으로 가운데 자름 — 4 s 간격 7 장면에서 로버 · 상자가 화면 안(한 장면 로버 오른쪽 끝 조금 걸림). 서쪽 = 사용자 휴대폰 원본(11-24 §14 와 같은 파일, 저장소 밖, 1080 × 1920 · 30 fps · 116.3 s) 3 배속. 두 쪽 이름표 `camera xN` 는 장면 쪽과 같은 글꼴(DejaVu Sans) · 크기(26 px).
+- 결과(`Docs/media/`): `2026-12-02_box_return.mp4` 1680 × 720 · 30 fps · 27.0 s · 5 857 474 B(장면 810 프레임) / `2026-12-02_west_corridor.mp4` 1126 × 720 · 30 fps · 38.7 s · 5 077 037 B(장면 1160 프레임), 대표 장면 `*_poster.jpg`(재생 표시 원).
+- 시각 맞춤: 상자 = 합본과 같은 구간 16:16:15 ~ 16:17:09(10-26 §17.1), 서쪽 = bag 15:34:32 + 영상 시각(±1 s, 11-24 §14).
+- README 안 재생: GitHub README 는 저장소 안 mp4 를 화면에서 재생하지 않는다 — 지금은 대표 장면 그림을 누르면 mp4 파일로 감. 화면 안 재생은 GitHub 에 올린 `user-attachments` 주소가 있어야 함(사용자 결정 대기).
+- 명령(원문 출력은 아래 발췌가 전부):
+
+```
+python Docs/tools/fig_scene.py <bag_f2sa3> viz_box.mp4 16:16:15 16:17:09 --style clean --speed 2 --fps 30 --px 1080 --view 1.6        --events Docs/debug_log/2026-10-26/outputs/drives/f2sa3/nav_events_ms_f2sa3.txt --title f2sa3      → frames 810
+python Docs/tools/fig_scene.py <bag_f2rp4> viz_west.mp4 15:34:32 15:36:28 --style clean --speed 3 --fps 30 --px 1080 --view 1.6        --events Docs/debug_log/2026-10-23/outputs/nav_events_ms_f2rp4.txt --title f2rp4                  → frames 1160
+ffmpeg -i phone_box.mp4 -i viz_box.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2:shortest=1,scale=1680:-2" -r 30 -c:v libx264 -crf 24 ... 2026-12-02_box_return.mp4
+ffmpeg -i phone_west.mp4 -i viz_west.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2:shortest=1,scale=-2:720" -r 30 -c:v libx264 -crf 25 ... 2026-12-02_west_corridor.mp4
+```
+- 데이터: bag = `Docs/debug_log/2026-10-26/bags/bag_f2sa3.tgz` · `Docs/debug_log/2026-10-23/bags/bag_f2rp4.tgz`(git 제외, PC 임시 폴더에 풀어 씀), 사건 = 위 두 nav_events 파일.
+
+## §5. 학술지 톤 시안 — 비교 뒤 A안(clean) 채택 (사용자: "학술지 톤으로 시각화 하는 것은 어떠한가?" → "시안 만들어봐" → "A안 clean")
+- `fig_scene.py --style paper`(같은 `lib_scene_clean.py`): 창 고정(구간 전체 궤적 + 0.8 m 정사각) · 축 x · y (m) 1 m 눈금 · Times New Roman / STIX · Okabe–Ito 색 · 회색조 코스트맵 · 틀 범례 · '(b) Map frame — run …' · t = … s. 정지 그림 옵션 `--still HH:MM:SS[,…]`(두 스타일 공통) 추가.
+- 비교판(같은 순간, 위 clean · 아래 paper, 왼쪽 같은 촬영 프레임): `figures/style_cmp_box_f2sa3.png`(16:16:57) · `figures/style_cmp_west_f2rp4.png`(15:35:31).
+- 본 것: paper 는 고정 창이라 서쪽 길목 전체 모양 · 왕복 궤적이 한 번에 보이지만, README 폭(판 약 450 px)으로 줄이면 범례 · 축 글자가 약 7 px 로 거의 안 읽히고 창(4 ~ 5 m)이 커 차체 · 상자가 작다. 16:16:57 에는 상자가 카메라 시야 밖이라 두 판 모두 상자는 전역 코스트맵의 작은 치명 칸 2 개로만 보임.
+- 결정: 대문 영상 = clean(사용자). paper 는 도구에 남김(정지 그림용 후보, 아직 쓰는 곳 없음).

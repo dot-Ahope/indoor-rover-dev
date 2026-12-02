@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); import lib_rover as L
 ap = argparse.ArgumentParser()
 ap.add_argument('bag'); ap.add_argument('out'); ap.add_argument('start'); ap.add_argument('end')
 ap.add_argument('--speed', type=float, default=2.0); ap.add_argument('--events'); ap.add_argument('--title')
-ap.add_argument('--frame', choices=('odom', 'map'), default='odom'); ap.add_argument('--style', choices=('d', 'light', 'rviz'), default='d')
+ap.add_argument('--frame', choices=('odom', 'map'), default='odom'); ap.add_argument('--style', choices=('d', 'light', 'rviz', 'clean', 'paper'), default='d')
 ap.add_argument('--view', type=float, default=1.4); ap.add_argument('--fps', type=int, default=5); ap.add_argument('--px', type=int, default=560)
 ap.add_argument('--box'); ap.add_argument('--no-mppi', action='store_true')
 # 11-23 §7: --seen = '라이다엔 없는데 카메라가 잡은 칸' 표시(사용자: 라이다 스캔에 없던 상자를 카메라가 잡고 계획기가 경로를 고치는 모습).
@@ -32,7 +32,16 @@ ap.add_argument('--seen', nargs='?', const='all')
 #   카메라 깊이로 만든 nvblox 거리 지도(/nvblox_node/static_map_slice)의 장애물 칸(값 ≤ 0)을 '지금 카메라 시야(±43° · 2.0 m) 안' 것만 점으로 →
 #   시야 모양이 점 분포로 드러남(부채꼴 안 그림). 막힘 ×, 직전 경로 점선, 사건 글자 없음 — 경로는 전역 경로 한 줄이 바뀌는 것으로만.
 ap.add_argument('--depth', action='store_true')
-A = ap.parse_args(); MAPF = A.frame == 'map'; RUN = A.title if A.title is not None else Path(A.bag).name.replace('bag_', '')
+# 12-02 §5: --still HH:MM:SS[,…] = clean · paper 에서 영상 대신 그 시각들의 정지 그림(출력 이름_HHMMSS.png). 창 · 지나온 길은 구간 [시작, 끝] 기준 그대로.
+ap.add_argument('--still')
+# 12-02 §4: --style clean = README 대문의 '실제 촬영 + 장면' 나란히 영상용(사용자: "옆에 시각화 툴이 일관성이 없고 구리다", "주행은 영상으로 프레임 좀 나오게").
+#   축 · 눈금 · 격자 없음, 지도(map) 고정 북쪽 위, 로버를 부드럽게 따라가는 창. 그리는 것(뜻은 다른 스타일과 같음):
+#   전역 코스트맵(차분한 회색 단계) · 깊이 카메라 장애물(nvblox 슬라이스 중 지금 시야 안, 보라 점) · 라이다(빨간 점) · BT 전역 경로(초록, 바뀐 뒤 3 s 직전 경로 회색 점선) ·
+#   MPPI 고른 궤적(검정) · 지나온 길(하늘) · 차체(채운 파랑 + 앞 표시). 위 글 한 줄(주행 · 시각 · 배속)과 주요 사건 한 줄, 아래 범례 한 줄 · 1 m 눈금자.
+#   --frame · --seen · --depth · --box · --no-mppi 는 무시(clean 은 위 구성 고정). 정사각 --px, mp4 는 --fps 30 권장.
+A = ap.parse_args()
+if A.style in ('clean', 'paper'): A.frame = 'map'   # paper = 12-02 §5 학술지 톤 시안(고정 창 · 축 · Okabe–Ito)
+MAPF = A.frame == 'map'; RUN = A.title if A.title is not None else Path(A.bag).name.replace('bag_', '')
 FOVR = 2.0 if A.seen else L.CAMR; HOLD = 6.0 if A.seen else 3.0   # 직전 경로 점선 유지 시간
 SEENR = None if A.seen in (None, 'all') else np.array([float(v) for v in A.seen.split(',')])
 
@@ -42,11 +51,15 @@ S = {'d': dict(bg='white', ink='k', plan='tab:green', navfn='tab:green', trail='
      'light': dict(bg='white', ink='#1b1f24', plan='#0f9d58', navfn='#e8590c', trail='#5b6470', body='#1c7ed6', cand='#f59f00', opt='#1b1f24',
                    scan='#d6336c', local='#e8590c', fov='#f59f00', ev='#b3263e'),
      'rviz': dict(bg='#303030', ink='#e8e8e8', plan='#19ff00', navfn='#19ff00', trail='#ffffff', body='#19ff00', cand='#ffd400', opt='#ffffff',
-                  scan='#ff2a2a', local='#ffd400', fov='#f59f00', ev='#ffd400')}[A.style]
+                  scan='#ff2a2a', local='#ffd400', fov='#f59f00', ev='#ffd400'),
+     'clean': dict(bg='#ffffff', ink='#212529', plan='#12b886', navfn='#12b886', trail='#74c0fc', body='#1c7ed6', cand='#adb5bd', opt='#212529',
+                   scan='#f03e3e', local='#7048e8', fov='#fab005', ev='#c92a2a'),
+     'paper': dict(bg='#ffffff', ink='#000000', plan='#009E73', navfn='#009E73', trail='#0072B2', body='#0072B2', cand='#999999', opt='#000000',
+                   scan='#D55E00', local='#CC79A7', fov='#E69F00', ev='#000000')}[A.style]
 L.style_d(); CM = L.costmap_cmap(A.style)
 
 topics = ['/tf', '/scan', '/local_costmap/costmap'] + (['/global_costmap/costmap', '/plan', '/plan_smoothed'] if MAPF else ['/transformed_global_plan'] + (['/plan', '/plan_smoothed'] if (A.seen or A.depth) else []))
-if A.depth: topics.append('/nvblox_node/static_map_slice')
+if A.depth or A.style in ('clean', 'paper'): topics.append('/nvblox_node/static_map_slice')
 if not A.no_mppi: topics.append('/trajectories')
 D = L.read_bag(A.bag, topics, A.start, A.end); tA, tB = D['tA'], D['tB']
 EV, BT, BLK = L.nav_events(A.events, D['day'], tA, tB)
@@ -57,6 +70,9 @@ print('pose', len(D['ob']), 'map->odom', len(D['mo']), 'local', len(D['loc']), '
 for e in EV: print('  ', L.hms(e[0], 2), e[1])
 if MAPF and not D['glo']: sys.exit('전역 코스트맵이 bag 에 없음 — --frame odom 으로')
 I4 = np.eye(4)
+if A.style in ('clean', 'paper'):
+    import lib_scene_clean as C   # 같은 폴더의 그리기 부분(lib_ = import 전용)(이 파일이 길어져 분리 — 데이터는 위에서 읽은 D · EV · PL 그대로)
+    C.render(A, D, EV, BLK, PL, S, CM, RUN); sys.exit(0)
 Mmo = lambda t: L.last(D['mo'], t)[1] if MAPF else I4                # 그리는 프레임 ← odom
 def pose(t): return Mmo(t) @ L.last(D['ob'], t)[1]
 BOX = np.array([float(v) for v in A.box.split(',')]) if A.box else None
