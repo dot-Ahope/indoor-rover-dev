@@ -133,3 +133,10 @@ ffmpeg -i phone_west.mp4 -i viz_west.mp4 -filter_complex "[0:v][1:v]hstack=input
 | 데이터 | 원문 없음 — 위 발췌가 전부(공개 저장소 e2fcdeb 시점 조회) |
 
 - 고치는 길(사용자 결정 대기): ① 두 mp4 를 GitHub 에 올려 받은 `user-attachments` 주소로 대문에 넣기(대문 안에서 바로 재생, 공개 스크립트 · 이력 그대로) ② 제외 목록을 좁혀 오늘 파일만 내보내기(오늘 이후 공개 커밋 해시가 바뀌어 `--rewrite` 강제 push 필요).
+
+## §8. §7 고침 — 대문 영상을 GitHub 첨부 주소로 (사용자: "너가 크롬 조작해서 올려라.")
+- 한 것: Chrome 에서 공개 저장소 새 이슈 화면을 열고, 설명 칸에 mp4 두 개를 끌어 놓기로 올려 첨부 주소를 받음. 이슈는 만들지 않음(초안 글을 비우고 탭 닫음).
+  - 상자(`Docs/media/2026-12-02_box_return.mp4`, 5,909,236 B) → `https://github.com/user-attachments/assets/29ec188a-ba33-4b50-a9eb-095ec7efdd1b`
+  - 서쪽 길목(`Docs/media/2026-12-02_west_corridor.mp4`, 5,103,818 B) → `https://github.com/user-attachments/assets/fd3d72c6-2380-4086-a091-fdf9cec084d6`
+- README 12 · 15 줄(대표 그림 + mp4 링크)을 위 주소 한 줄씩으로 바꿈 — GitHub 가 대문 안 재생기로 그림. 대표 그림 jpg 는 원본에 남김(공개 사본에는 §7 대로 안 나감).
+- 본 것(올린 직후): 로그인한 브라우저에서는 주소가 S3 파일로 열림. 로그인 없이 `curl -sL` 하면 두 주소 모두 `404 9` B — 이슈를 올리지 않은 첨부라 아직 공개가 아닌 것으로 추정(미확인). 공개 push 뒤 로그인 없이 다시 확인해 결과를 아래에 적음.
