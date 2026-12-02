@@ -140,3 +140,4 @@ ffmpeg -i phone_west.mp4 -i viz_west.mp4 -filter_complex "[0:v][1:v]hstack=input
   - 서쪽 길목(`Docs/media/2026-12-02_west_corridor.mp4`, 5,103,818 B) → `https://github.com/user-attachments/assets/fd3d72c6-2380-4086-a091-fdf9cec084d6`
 - README 12 · 15 줄(대표 그림 + mp4 링크)을 위 주소 한 줄씩으로 바꿈 — GitHub 가 대문 안 재생기로 그림. 대표 그림 jpg 는 원본에 남김(공개 사본에는 §7 대로 안 나감).
 - 본 것(올린 직후): 로그인한 브라우저에서는 주소가 S3 파일로 열림. 로그인 없이 `curl -sL` 하면 두 주소 모두 `404 9` B — 이슈를 올리지 않은 첨부라 아직 공개가 아닌 것으로 추정(미확인). 공개 push 뒤 로그인 없이 다시 확인해 결과를 아래에 적음.
+- 공개 push 뒤 확인(공개 main ba79915, 로그인 없이): 첨부 주소 자체는 여전히 `404 9` B 이지만, 공개 대문 HTML 에는 `<video src="https://private-user-images.githubusercontent.com/…mp4?jwt=…" controls muted>` 두 개가 들어가고, 그 서명 주소를 로그인 없이 받으면 `200 5909236 video/mp4` · `200 5103818 video/mp4`(원본 크기와 같음) → 대문 안 재생 됨. 직접 주소의 404 는 GitHub 가 저장소 페이지 안에서만 서명 주소를 내주는 방식이라서로 추정(미확인) — 대문 재생에는 상관없음.
