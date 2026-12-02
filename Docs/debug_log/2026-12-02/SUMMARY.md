@@ -116,3 +116,20 @@ ffmpeg -i phone_west.mp4 -i viz_west.mp4 -filter_complex "[0:v][1:v]hstack=input
 - 비교판: `figures/palette_cmp_families.png`(위 f2sa3 16:16:57, 아래 f2rp4 15:35:31 — 각 왼쪽 §4 판 · 오른쪽 이 판).
 - 본 것(비교판): 서쪽 길목 15:35:31 에서 깊이 네모와 라이다 점이 겹치는 곳도 둘이 갈림(밝기 + 모양). 깊이 네모가 코스트맵 칸과 같은 네모라는 점은 남음 — 둘 다 격자 칸(nvblox 칸 · 코스트맵 칸)이라 모양은 사실대로 둠.
 - 영상 다시: §4 와 같은 명령(같은 구간 · 배속 · px · view) → frames 810 · 1160, `Docs/media/2026-12-02_box_return.mp4` 1680×720 30 fps 27.0 s 5,909,236 B · `2026-12-02_west_corridor.mp4` 1126×720 30 fps 38.7 s 5,103,818 B, 대표 그림(_poster.jpg)도 같은 시각(13 s · 20 s)으로 다시.
+
+## §7. 내 실수 — 공개 저장소 대문에 영상 · 대표 그림이 빠짐 (§3 · §4 · §6 의 mp4 · jpg)
+
+| 칸 | 내용 |
+|---|---|
+| 하려 한 것 | 대문(README)에 대표 그림(`Docs/media/2026-12-02_*_poster.jpg`)을 누르면 mp4 가 열리게 하고, 공개 저장소 dev · main 에 올림(§3 뒤 cdb516c, §6 뒤 e2fcdeb) |
+| 본 것 | push 뒤 공개 main 의 `Docs/media` 목록에 2026-12-02 파일이 0 개 — gif · png · svg 만 있음. 공개 README 12 · 15 줄은 그 mp4 · jpg 를 가리킴 → 공개 첫 화면에서 그림 두 개가 깨져 보이고 링크도 없는 파일 |
+| 처음 추론 | 원본(personal)에 커밋돼 있으니 공개에도 같이 나간다 — 공개 스크립트의 제외 목록을 확인하지 않음. cdb516c 때는 push 뒤 공개 쪽 파일 확인도 안 함 |
+| 의심한 이유 | 이번(§6) push 뒤 공개 쪽 파일 크기를 확인하려다 목록에 없음 |
+| 판별 시험 | `private/publish_public.sh` 20 줄 `--path-glob 'Docs/media/*.mp4' --path-glob 'Docs/media/*.jpg'` — 10-07 처음부터 있던 제외(10-07 SUMMARY 277 줄 '옛 쇼케이스/mp4 제외'). 이 glob 에 걸리는 원본 파일 = 10-07 mp4 · jpg 4 개 + 오늘 4 개 |
+| 결론 | 원인 확정: 공개 사본을 만들 때 Docs/media 의 mp4 · jpg 를 이력 전체에서 뺌. 공개 대문은 cdb516c(오늘 오전) 부터 그림 두 개가 깨진 상태 |
+| 다음에 알아보는 법 | 공개 push 뒤 README 가 가리키는 파일이 공개 main 에 있는지 확인(raw README 의 src · href 를 contents API 목록과 대조). 새 파일 종류를 대문에 넣기 전에 publish_public.sh 제외 목록을 먼저 읽음 |
+| 스크립트 핵심 | `curl -s "https://api.github.com/repos/dot-Ahope/indoor-rover-dev/contents/Docs/media?ref=main" \| grep '"name"'` · `curl -s https://raw.githubusercontent.com/dot-Ahope/indoor-rover-dev/main/README.md \| grep -n 2026-12-02` |
+| 나온 결과 | 목록: 2026-10-07_corridor_to_D.gif · 2026-10-07_start_through_door.gif · 2026-11-19_{fusion,localization,mppi}.gif · 2026-11-23_{box_replan,box_seen,patrol}.gif · 2026-11-23_firmware.png · 2026-11-24_layers.svg (2026-12-02 없음). README: `12:<p align="center"><a href="Docs/media/2026-12-02_box_return.mp4"><img src="Docs/media/2026-12-02_box_return_poster.jpg" …` · `15:… 2026-12-02_west_corridor.mp4 … _poster.jpg` |
+| 데이터 | 원문 없음 — 위 발췌가 전부(공개 저장소 e2fcdeb 시점 조회) |
+
+- 고치는 길(사용자 결정 대기): ① 두 mp4 를 GitHub 에 올려 받은 `user-attachments` 주소로 대문에 넣기(대문 안에서 바로 재생, 공개 스크립트 · 이력 그대로) ② 제외 목록을 좁혀 오늘 파일만 내보내기(오늘 이후 공개 커밋 해시가 바뀌어 `--rewrite` 강제 push 필요).
